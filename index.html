@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人主页 · 林一</title>
+  <!-- 柔和风格，清爽现代，纯HTML+CSS，无外部依赖 -->
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f9f3e8 0%, #fff3e6 100%);
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      color: #2e3b4e;
+      line-height: 1.5;
+    }
+
+    /* 主卡片——毛玻璃质感 */
+    .profile-card {
+      max-width: 980px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 3rem 3rem 2.5rem 2.5rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.15),
+                  0 2px 8px rgba(0, 0, 0, 0.03),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      padding: 2.2rem 2.5rem;
+      transition: all 0.2s ease;
+    }
+
+    /* 网格布局：左边头像简介 + 右边信息区 */
+    .grid-container {
+      display: grid;
+      grid-template-columns: 0.9fr 1.8fr;
+      gap: 2.2rem;
+      align-items: start;
+    }
+
+    /* 左侧面板 — 头像与迷你介绍 */
+    .left-panel {
+      text-align: center;
+      background: rgba(255, 245, 235, 0.5);
+      border-radius: 2rem;
+      padding: 1.8rem 1.2rem 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 8px 18px -8px rgba(244, 150, 100, 0.2);
+    }
+
+    .avatar {
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 1rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d4b59e, #e9c8b1);
+      padding: 5px;
+      box-shadow: 0 15px 25px -8px rgba(140, 90, 60, 0.25);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid white;
+      background: #f2d8c6; /* 占位背景，类似肤色 */
+      display: block;
+    }
+
+    /* 纯CSS占位头像 — 如果不需要真实图片，用简约字符图形（但保留img优雅降级） */
+    .avatar img {
+      /* 这里可以放一个内联的data URI或直接使用下面简单的人形占位 */
+      /* 但为了效果干净，用简单的文字轮廓——实际开发会替换真实照片，此处做示意 */
+    }
+
+    /* 名字和头衔 */
+    .name {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: #2b3a4a;
+      margin-bottom: 0.2rem;
+      line-height: 1.2;
+    }
+
+    .badge {
+      background: #ffe1d0;
+      color: #7f5342;
+      display: inline-block;
+      padding: 0.3rem 1.1rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin: 0.8rem 0 0.9rem;
+      border: 1px solid #fff1e6;
+      box-shadow: 0 2px 6px rgba(255,255,240,0.6);
+      backdrop-filter: blur(2px);
+    }
+
+    .short-bio {
+      font-size: 0.95rem;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 24px;
+      padding: 0.7rem 1rem;
+      margin: 0.8rem 0;
+      border: 1px solid rgba(255,250,240,0.9);
+      color: #3d4e5f;
+    }
+
+    .contact-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 1.2rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: white;
+      padding: 0.6rem 1rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      border: 1px solid #ffe8dc;
+      color: #455a6b;
+      text-decoration: none;
+      transition: 0.1s ease;
+      box-shadow: 0 3px 8px rgba(253, 226, 209, 0.2);
+    }
+
+    .contact-item:hover {
+      background: #fff8f2;
+      border-color: #fecab0;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 18px -12px #d9aa8b;
+    }
+
+    .contact-item span:first-child {
+      font-size: 1.2rem;
+    }
+
+    /* 右侧面板 — 介绍、作品集、社交 */
+    .right-panel {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(4px);
+      border-radius: 2rem;
+      padding: 1.6rem 1.8rem;
+      border: 1px solid rgba(255, 241, 232, 0.8);
+      box-shadow: 0 8px 18px -6px rgba(200, 150, 120, 0.1);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 1.3rem;
+      letter-spacing: -0.3px;
+      color: #4f3f33;
+      margin-bottom: 1.2rem;
+      border-bottom: 2px solid rgba(246, 181, 141, 0.4);
+      padding-bottom: 0.4rem;
+    }
+
+    .section-title span {
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .intro-text {
+      background: rgba(255, 255, 255, 0.5);
+      padding: 1.2rem 1.4rem;
+      border-radius: 1.4rem;
+      margin-bottom: 2rem;
+      border: 1px solid #fff2ea;
+      font-size: 1rem;
+      color: #2f3d49;
+      box-shadow: 0 6px 12px -6px rgba(185, 145, 115, 0.1);
+    }
+
+    .intro-text strong {
+      color: #b06e4f;
+      font-weight: 600;
+    }
+
+    /* 作品卡片网格 */
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0 1.8rem;
+    }
+
+    .work-item {
+      background: white;
+      border-radius: 1.2rem;
+      padding: 1rem 0.9rem 0.9rem 1rem;
+      border: 1px solid #ffede2;
+      transition: all 0.15s;
+      box-shadow: 0 5px 12px -6px rgba(170, 130, 90, 0.12);
+    }
+
+    .work-item:hover {
+      background: #fefaf7;
+      border-color: #f2c7b2;
+      box-shadow: 0 10px 20px -14px #ac735b;
+    }
+
+    .work-icon {
+      font-size: 2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .work-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #493e36;
+    }
+
+    .work-desc {
+      font-size: 0.8rem;
+      color: #7a6a5d;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .work-desc span {
+      font-size: 1rem;
+    }
+
+    /* 社交链接区域 */
+    .social-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1.2rem;
+      align-items: center;
+    }
+
+    .social-link {
+      background: rgba(255, 250, 245, 0.7);
+      border: 1px solid #ffe5d6;
+      border-radius: 50px;
+      padding: 0.5rem 1.2rem 0.5rem 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #4b5f6e;
+      text-decoration: none;
+      backdrop-filter: blur(2px);
+      transition: 0.1s;
+    }
+
+    .social-link:hover {
+      background: white;
+      border-color: #ddb69b;
+      color: #2b3b44;
+    }
+
+    .social-link .emoji-big {
+      font-size: 1.3rem;
+    }
+
+    /* 页脚签名 */
+    .footer-note {
+      margin-top: 2rem;
+      text-align: right;
+      font-size: 0.85rem;
+      color: #9b8b7e;
+      border-top: 1px dashed rgba(205, 165, 135, 0.3);
+      padding-top: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-note span {
+      opacity: 0.7;
+    }
+
+    .footer-note .coffee {
+      background: #e6d8cd;
+      padding: 0.2rem 1rem;
+      border-radius: 30px;
+      color: #5c4f45;
+      font-size: 0.8rem;
+      border: 1px solid #f7dccb;
+    }
+
+    /* 响应式 */
+    @media (max-width: 720px) {
+      .grid-container {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+      }
+
+      .profile-card {
+        padding: 1.5rem;
+        border-radius: 2rem;
+      }
+
+      .left-panel {
+        max-width: 400px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      .work-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-note {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+
+    /* 辅助emoji占位 */
+    .emoji-avatar {
+      font-size: 4rem;
+      background: #e5cfbe;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #c5ab99, #ebd3c0);
+      color: #6f4f3a;
+      box-shadow: inset 0 -2px 5px rgba(99, 63, 43, 0.1);
+    }
+
+    /* 让头像img如果不存在时，显示一个优雅的占位符 */
+    .avatar img {
+      font-family: 'Segoe UI', system-ui, 'emoji';
+      background: #dac1af;
+      color: #5f4233;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-card">
+    <div class="grid-container">
+      <!-- 左侧：头像 + 基本联系信息 -->
+      <div class="left-panel">
+        <div class="avatar">
+          <!-- 如果希望真实图片，替换src；这里使用内嵌emoji展示友好的占位 (内容可覆写) -->
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='45' r='30' fill='%23ebd6c1' /%3E%3Ccircle cx='35' cy='40' r='4' fill='%23937b64' /%3E%3Ccircle cx='65' cy='40' r='4' fill='%23937b64' /%3E%3Cpath d='M40 60 Q50 70, 60 60' stroke='%23937864' stroke-width='3' fill='none' stroke-linecap='round' /%3E%3C/svg%3E"
+               alt="林一头像"
+               title="林一">
+        </div>
+        <div class="name">林一</div>
+        <div class="badge">✨ 设计 / 前端 / 慢生活</div>
+        <div class="short-bio">
+          ⛰️ 在山与海之间写代码 · 记录灵感
+        </div>
+
+        <div class="contact-mini">
+          <a href="mailto:lin.yi@example.work" class="contact-item">
+            <span>📧</span> <span>lin.yi@example.work</span>
+          </a>
+          <a href="#" class="contact-item" onclick="return false;">
+            <span>📱</span> <span>+86 130 1111 2379</span>
+          </a>
+          <div class="contact-item" style="cursor: default;">
+            <span>📍</span> <span>杭州 · 良渚</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：简介、作品集、社交 -->
+      <div class="right-panel">
+        <!-- 关于 -->
+        <div class="section-title">
+          <span>🪴</span> 关于我
+        </div>
+        <div class="intro-text">
+          <strong>林一</strong>，独立创作者，7年设计/前端经验。喜欢把想法变成干净、温暖的界面。
+          目前自由职业，专注 <strong>品牌数字形象</strong> 和 <strong>轻量级交互</strong>。相信好的设计像空气——存在但不觉打扰。
+        </div>
+
+        <!-- 近期作品 -->
+        <div class="section-title">
+          <span>📋</span> 近作
+        </div>
+        <div class="work-grid">
+          <div class="work-item">
+            <div class="work-icon">📘</div>
+            <div class="work-title">山居日记</div>
+            <div class="work-desc"><span>🌱</span> 个人博客主题 · 极简阅读</div>
+          </div>
+          <div class="work-item">
+            <div class="work-icon">🎐</div>
+            <div class="work-title">二十四节气</div>
+            <div class="work-desc"><span>🍵</span> 可视化日历 · 交互实验</div>
+          </div>
+          <div class="work-item">
+            <div class="work-icon">🫖</div>
+            <div class="work-title">茶寮 · 案内</div>
+            <div class="work-desc"><span>🍂</span> 京都茶室预约界面</div>
+          </div>
+          <div class="work-item">
+            <div class="work-icon">📷</div>
+            <div class="work-title">胶片感滤镜</div>
+            <div class="work-desc"><span>🎞️</span> CSS/JS 图像效果库</div>
+          </div>
+        </div>
+
+        <!-- 社交与动态 -->
+        <div class="section-title">
+          <span>👣</span> 踪迹
+        </div>
+        <div class="social-links">
+          <a href="#" class="social-link" onclick="return false;"><span class="emoji-big">📷</span> Instagram</a>
+          <a href="#" class="social-link" onclick="return false;"><span class="emoji-big">💻</span> GitHub</a>
+          <a href="#" class="social-link" onclick="return false;"><span class="emoji-big">🖋️</span> 小红书</a>
+          <a href="#" class="social-link" onclick="return false;"><span class="emoji-big">🐦</span> X</a>
+          <a href="#" class="social-link" onclick="return false;"><span class="emoji-big">🎵</span> 网易云</a>
+        </div>
+        <!-- 最近阅读 / 状态 -->
+        <div style="background: rgba(255,237,224,0.5); border-radius: 40px; margin-top: 1.5rem; padding: 0.6rem 1.3rem; border: 1px solid #ffdfcd; font-size:0.95rem;">
+          <span style="margin-right:6px;">📖</span> 在读《白日尽头》· 循环中岛敦
+        </div>
+      </div>
+    </div>
+
+    <!-- 小页脚 */
+    <div class="footer-note">
+      <span>✉️ 商务合作: lin.portfolio@example.work</span>
+      <span class="coffee">☕ 慢下来，喝杯茶</span>
+    </div>
+  </div>
+</body>
+</html>
